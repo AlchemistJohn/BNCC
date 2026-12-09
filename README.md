@@ -23,8 +23,7 @@ bncc/
 |   `-- media/
 |       |-- bncc-hero-alpha.mov
 |       |-- bncc-hero-alpha.webm
-|       |-- bncc-hero-poster.webp
-|       `-- site-3d-animation.mp4
+|       `-- bncc-hero-poster.webp
 |-- index.html
 |-- script.js
 |-- styles.css
