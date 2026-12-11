@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  CONSULTANT
+  ADMIN
+}
+
+enum ClientStage {
+  LEAD
+  PENDING_CONSULTATION
+  CONSULTATION_COMPLETE
+  QUOTE_READY
+  QUOTE_ACCEPTED
+  AGREEMENT_PENDING
+  PAYMENT_PENDING
+  ONBOARDING_INCOMPLETE
+  ACTIVE_RESTORATION
+  CLOSED_NO_FIT
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum LedgerKind {
+  CONSULTATION_PAYMENT
+  CONSULTATION_CREDIT
+  PACKAGE_PAYMENT
+  REFUND
+  ADJUSTMENT
+}
+
+model User {
+  id          String       @id @default(cuid())
+  externalId  String?      @unique
+  email       String       @unique
+  firstName   String
+  lastName    String
+  phone       String?
+  role        UserRole     @default(CLIENT)
+  client      ClientProfile?
+  messages    Message[]
+  auditEvents AuditEvent[] @relation("ActorEvents")
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model ClientProfile {
+  id                    String       @id @default(cuid())
+  userId                String       @unique
+  user                  User         @relation(fields: [userId], references: [id])
+  stage                 ClientStage  @default(LEAD)
+  consultantId          String?
+  consultationPaidAt    DateTime?
+  consultationCompletedAt DateTime?
+  intakeCompletedAt     DateTime?
+  activatedAt           DateTime?
+  quotes                Quote[]
+  documents             Document[]
+  ledgerEntries         LedgerEntry[]
+  agreements            Agreement[]
+  milestones            Milestone[]
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  @@index([stage])
+}
+
+model Quote {
+  id            String        @id @default(cuid())
+  clientId      String
+  client        ClientProfile @relation(fields: [clientId], references: [id])
+  status        String        @default("DRAFT")
+  subtotalCents Int
+  creditCents   Int           @default(10000)
+  totalCents    Int
+  expiresAt     DateTime?
+  acceptedAt    DateTime?
+  items         QuoteItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model QuoteItem {
+  id          String @id @default(cuid())
+  quoteId     String
+  quote       Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  amountCents Int
+}
+
+model LedgerEntry {
+  id             String        @id @default(cuid())
+  clientId       String
+  client         ClientProfile @relation(fields: [clientId], references: [id])
+  kind           LedgerKind
+  amountCents    Int
+  externalRef    String?       @unique
+  idempotencyKey String        @unique
+  createdAt      DateTime      @default(now())
+
+  @@index([clientId, createdAt])
+}
+
+model Agreement {
+  id                       String        @id @default(cuid())
+  clientId                 String
+  client                   ClientProfile @relation(fields: [clientId], references: [id])
+  providerEnvelopeId       String?       @unique
+  status                   String        @default("PENDING")
+  signedAt                 DateTime?
+  waitingPeriodSatisfiedAt DateTime?
+  archivedDocumentKey      String?
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+}
+
+model Document {
+  id          String        @id @default(cuid())
+  clientId    String
+  client      ClientProfile @relation(fields: [clientId], references: [id])
+  storageKey  String        @unique
+  type        String
+  review      ReviewStatus  @default(PENDING)
+  mimeType    String
+  sizeBytes   Int
+  uploadedAt  DateTime      @default(now())
+  reviewedAt  DateTime?
+
+  @@index([clientId, type])
+}
+
+model Milestone {
+  id          String        @id @default(cuid())
+  clientId    String
+  client      ClientProfile @relation(fields: [clientId], references: [id])
+  title       String
+  description String?
+  occurredAt  DateTime      @default(now())
+}
+
+model Conversation {
+  id        String    @id @default(cuid())
+  subject   String?
+  messages  Message[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+  body           String
+  sentAt         DateTime     @default(now())
+}
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  externalId  String
+  eventType   String
+  processedAt DateTime?
+  receivedAt  DateTime @default(now())
+
+  @@unique([provider, externalId])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("ActorEvents", fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
