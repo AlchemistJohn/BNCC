@@ -7,6 +7,7 @@ import { createDemoId, useDemoStore } from "@/lib/demo-store";
 export function LandingPage() {
   const { update } = useDemoStore();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const userPausedRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paused, setPaused] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -18,6 +19,7 @@ export function LandingPage() {
     if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     try {
       await video.play();
+      userPausedRef.current = false;
       setPlaying(true);
       setPaused(false);
     } catch {
@@ -35,12 +37,12 @@ export function LandingPage() {
         setControlVisible(false);
       } else {
         setControlVisible(true);
-        void playVideo();
+        if (!userPausedRef.current) void playVideo();
       }
     };
     const handleVisibility = () => {
       if (document.hidden) videoRef.current?.pause();
-      else if (!paused) void playVideo();
+      else if (!userPausedRef.current) void playVideo();
     };
 
     reducedMotion.addEventListener("change", handleMotionPreference);
@@ -51,13 +53,17 @@ export function LandingPage() {
       reducedMotion.removeEventListener("change", handleMotionPreference);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [paused, playVideo]);
+  }, [playVideo]);
 
   const toggleMotion = () => {
     const video = videoRef.current;
     if (!video) return;
-    if (video.paused) void playVideo();
+    if (video.paused) {
+      userPausedRef.current = false;
+      void playVideo();
+    }
     else {
+      userPausedRef.current = true;
       video.pause();
       setPlaying(false);
       setPaused(true);
