@@ -8,3 +8,5 @@ out/
 *.log
 *.tsbuildinfo
 tmp/
+**/invoice-worklog-draft.md
+**/invoice-worklog-rules.md
