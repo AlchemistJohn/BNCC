@@ -19,6 +19,7 @@ enum ClientStage {
   CONSULTATION_COMPLETE
   QUOTE_READY
   QUOTE_ACCEPTED
+  DISCLOSURE_PENDING
   AGREEMENT_PENDING
   PAYMENT_PENDING
   ONBOARDING_INCOMPLETE
@@ -89,6 +90,7 @@ model ClientProfile {
   quotes                Quote[]
   documents             Document[]
   ledgerEntries         LedgerEntry[]
+  disclosureReceipts    DisclosureReceipt[]
   agreements            Agreement[]
   milestones            Milestone[]
   createdAt             DateTime     @default(now())
@@ -145,6 +147,19 @@ model Agreement {
   archivedDocumentKey      String?
   createdAt                DateTime      @default(now())
   updatedAt                DateTime      @updatedAt
+}
+
+model DisclosureReceipt {
+  id                  String        @id @default(cuid())
+  clientId            String
+  client              ClientProfile @relation(fields: [clientId], references: [id])
+  version             String
+  acknowledgedAt      DateTime
+  archivedDocumentKey String?
+  createdAt           DateTime      @default(now())
+
+  @@unique([clientId, version])
+  @@index([clientId, acknowledgedAt])
 }
 
 model Document {

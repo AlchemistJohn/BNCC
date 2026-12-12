@@ -7,7 +7,7 @@ The in-development web application for **BNCC Inc Consulting**. It combines a pu
 - Responsive public, client, and staff experiences
 - Role-specific portal navigation shells
 - Gated client lifecycle modeled as a tested state machine
-- Compliance-safe default: agreement and waiting-period gates precede package payment
+- Compliance-safe default: disclosure acknowledgment, agreement, and waiting-period gates precede package payment
 - PostgreSQL persistence with real user accounts and revocable, database-backed sessions
 - Private S3-compatible document storage with five-minute presigned upload URLs
 - Server-only adapters for Cal.com, BoldSign, Resend, Twilio, Stripe Identity, a credit-report vendor, and Stripe Checkout

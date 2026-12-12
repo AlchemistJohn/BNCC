@@ -4,6 +4,7 @@ export const clientStages = [
   "CONSULTATION_COMPLETE",
   "QUOTE_READY",
   "QUOTE_ACCEPTED",
+  "DISCLOSURE_PENDING",
   "AGREEMENT_PENDING",
   "PAYMENT_PENDING",
   "ONBOARDING_INCOMPLETE",
@@ -19,6 +20,7 @@ export type WorkflowFacts = {
   isFit: boolean | null;
   quotePublished: boolean;
   quoteAccepted: boolean;
+  disclosureAcknowledged: boolean;
   agreementSigned: boolean;
   waitingPeriodSatisfied: boolean;
   packagePaymentConfirmed: boolean;
@@ -27,9 +29,9 @@ export type WorkflowFacts = {
   creditReportReceived: boolean;
 };
 
-export type PaymentPolicy = "AGREEMENT_BEFORE_PAYMENT";
+export type PaymentPolicy = "DISCLOSURE_AND_AGREEMENT_BEFORE_PAYMENT";
 
-export const paymentPolicy: PaymentPolicy = "AGREEMENT_BEFORE_PAYMENT";
+export const paymentPolicy: PaymentPolicy = "DISCLOSURE_AND_AGREEMENT_BEFORE_PAYMENT";
 
 export function nextStage(current: ClientStage, facts: WorkflowFacts): ClientStage {
   if (facts.isFit === false && ["CONSULTATION_COMPLETE", "QUOTE_READY"].includes(current)) return "CLOSED_NO_FIT";
@@ -44,7 +46,9 @@ export function nextStage(current: ClientStage, facts: WorkflowFacts): ClientSta
     case "QUOTE_READY":
       return facts.quoteAccepted ? "QUOTE_ACCEPTED" : current;
     case "QUOTE_ACCEPTED":
-      return "AGREEMENT_PENDING";
+      return "DISCLOSURE_PENDING";
+    case "DISCLOSURE_PENDING":
+      return facts.disclosureAcknowledged ? "AGREEMENT_PENDING" : current;
     case "AGREEMENT_PENDING":
       return facts.agreementSigned && facts.waitingPeriodSatisfied ? "PAYMENT_PENDING" : current;
     case "PAYMENT_PENDING":
