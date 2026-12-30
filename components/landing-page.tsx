@@ -2,17 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "@/app/landing.module.css";
-import { createDemoId, useDemoStore } from "@/lib/demo-store";
 
 export function LandingPage() {
-  const { update } = useDemoStore();
   const videoRef = useRef<HTMLVideoElement>(null);
   const userPausedRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [paused, setPaused] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [controlVisible, setControlVisible] = useState(true);
-  const [requestSent, setRequestSent] = useState(false);
 
   const playVideo = useCallback(async () => {
     const video = videoRef.current;
@@ -70,29 +67,6 @@ export function LandingPage() {
     }
   };
 
-  const submitConsultation = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    update((current) => ({
-      ...current,
-      consultationRequests: [
-        {
-          id: createDemoId("consultation"),
-          name: String(form.get("name") ?? ""),
-          email: String(form.get("email") ?? ""),
-          phone: String(form.get("phone") ?? ""),
-          service: String(form.get("service") ?? ""),
-          preferredDate: String(form.get("preferredDate") ?? ""),
-          notes: String(form.get("notes") ?? ""),
-          createdAt: new Date().toLocaleString(),
-        },
-        ...current.consultationRequests,
-      ],
-    }));
-    event.currentTarget.reset();
-    setRequestSent(true);
-  };
-
   return (
     <div className={styles.landing}>
       <main className={styles.hero} id="home">
@@ -116,7 +90,7 @@ export function LandingPage() {
             <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
           </nav>
 
-          <a className={styles.headerCta} href="#contact">Book a consultation<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" /></svg></a>
+          <a className={styles.headerCta} href="#consultations">Consultation guide<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" /></svg></a>
         </header>
 
         <section className={styles.heroContent} aria-labelledby="hero-title">
@@ -124,7 +98,7 @@ export function LandingPage() {
           <h1 id="hero-title">Restore your credit.<br /><em>Reclaim your options.</em></h1>
           <p className={styles.heroIntro}>A clearer credit profile begins with a plan you can understand. We help you review, rebuild, and move forward with confidence.</p>
           <div className={styles.heroActions}>
-            <a className={`${styles.button} ${styles.buttonPrimary}`} href="#contact">Start your credit review<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" /></svg></a>
+            <a className={`${styles.button} ${styles.buttonPrimary}`} href="#services">Explore our services<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" /></svg></a>
           </div>
           <div className={styles.trustNote}>
             <span className={styles.trustIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5.5 5.6v5.8c0 4.2 2.7 7.9 6.5 9.6 3.8-1.7 6.5-5.4 6.5-9.6V5.6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg></span>
@@ -169,9 +143,9 @@ export function LandingPage() {
         </div>
         <ol className={styles.processList}>
           <li><b>Consult</b><span>Tell us where you are and where you want to go.</span></li>
-          <li><b>Review</b><span>Receive a clear assessment and appropriately classified proposal.</span></li>
+          <li><b>Review</b><span>Review our findings, the proposed services, and the costs.</span></li>
           <li><b>Complete</b><span>Finish disclosures, agreements, intake, and required reviews.</span></li>
-          <li><b>Progress</b><span>Follow verified milestones and communicate in one secure place.</span></li>
+          <li><b>Progress</b><span>Track your progress and revisit your plan as your goals change.</span></li>
         </ol>
       </section>
 
@@ -180,33 +154,22 @@ export function LandingPage() {
         <p>BNCC combines credit education, structured review, and financial preparation in a calm, transparent experience. We do not guarantee score increases, deletions, or funding approvals. We provide clear guidance and document every step.</p>
       </section>
 
-      <section className={styles.contactSection} id="contact">
-        <div className={styles.contactCopy}>
-          <p className={styles.sectionEyebrow}>BOOK A CONSULTATION</p>
-          <h2>Start with a conversation.</h2>
-          <p>Submit your preferred date and focus area. This local development build records the request in the staff workspace without sending external messages or collecting payment.</p>
-          <a href="/portal">Already a client? Open your portal</a>
+      <section className={styles.contactSection} id="consultations">
+        <div>
+          <p className={styles.sectionEyebrow}>CONSULTATIONS</p>
+          <h2>Prepare for your first conversation.</h2>
         </div>
-        <form className={styles.contactForm} onSubmit={submitConsultation}>
-          <label>Full name<input name="name" required autoComplete="name" /></label>
-          <div className={styles.formRow}>
-            <label>Email<input type="email" name="email" required autoComplete="email" /></label>
-            <label>Phone<input name="phone" required autoComplete="tel" /></label>
-          </div>
-          <div className={styles.formRow}>
-            <label>Focus area<select name="service" required defaultValue=""><option value="" disabled>Select a service</option><option>Personal credit guidance</option><option>Business credit preparation</option><option>Funding readiness</option></select></label>
-            <label>Preferred date<input type="date" name="preferredDate" required /></label>
-          </div>
-          <label>What would you like help with?<textarea name="notes" rows={4} /></label>
-          <button type="submit">Request consultation</button>
-          {requestSent && <p className={styles.successMessage} role="status">Request saved. The BNCC staff workspace has been updated.</p>}
-        </form>
+        <div className={styles.contactCopy}>
+          <p>What would you like to do next? You might want to understand an unfamiliar entry on your credit report or prepare to apply for a business loan.</p>
+          <p>Write down your goal, your timeline, and the questions you want to ask. Keep account numbers and other sensitive details private.</p>
+          <p>Online booking is currently closed.</p>
+        </div>
       </section>
 
       <footer className={styles.siteFooter}>
         <div><strong>BNCC INC</strong><small>CONSULTING</small></div>
         <p>Clear guidance. Documented progress. No empty promises.</p>
-        <nav><a href="/portal">Client portal</a><a href="/admin">Staff workspace</a></nav>
+        <nav aria-label="Footer"><a href="#home">Back to top &uarr;</a></nav>
       </footer>
     </div>
   );

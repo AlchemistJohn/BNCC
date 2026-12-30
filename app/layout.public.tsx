@@ -6,8 +6,8 @@ const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const serif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-serif" });
 
 export const metadata: Metadata = {
-  title: "BNCC Inc. | Client Operations",
-  description: "Secure consultation, onboarding, and credit restoration operations for BNCC clients.",
+  title: "BNCC Inc. Consulting | Credit Guidance & Funding Readiness",
+  description: "Explore personal credit guidance, business credit preparation, and funding readiness with BNCC Inc. Consulting.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

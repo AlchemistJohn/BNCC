@@ -2,6 +2,10 @@
 
 The in-development web application for **BNCC Inc Consulting**. It combines a public marketing entry point, a gated client onboarding portal, and a staff pipeline workspace.
 
+## Marketing launch
+
+Production builds include only routes and layouts ending in `.public.tsx`. The homepage offers consultation preparation tips and accepts no submissions. Keep booking closed until a destination is confirmed. The portal, staff tools, authentication and all API handlers remain local to `npm run dev`. Do not expose the development server publicly.
+
 ## Current foundation
 
 - Responsive public, client, and staff experiences
