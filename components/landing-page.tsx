@@ -1,176 +1,451 @@
-"use client";
+﻿"use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import styles from "@/app/landing.module.css";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import s from "@/app/landing.module.css";
+
+const values = [
+  [
+    "Personalized Education",
+    "Get clear, practical information tailored to your goals.",
+  ],
+  [
+    "Transparent Scope",
+    "Understand what we do, how we can help and what to expect.",
+  ],
+  ["Clear Communication", "Straightforward answers and updates at every step."],
+  ["Professional Support", "Work with a knowledgeable and responsive team."],
+  [
+    "Accuracy-Focused Review",
+    "Look into potential reporting inaccuracies and discuss next steps.",
+  ],
+  [
+    "Realistic Expectations",
+    "Guidance based on accurate information and applicable reporting processes.",
+  ],
+];
+
+const services = [
+  [
+    "Business Credit Consulting",
+    "Understand how company credit profiles work and what information to review.",
+    "Start with your company name, address and reported accounts. Which details match your records? Which ones need a closer look?",
+  ],
+  [
+    "Business Credit Report Analysis",
+    "Review possible discrepancies and discuss evidence-supported correction options.",
+    "Make a list of unfamiliar entries and the dates they appeared. We can help you organize questions about each entry and identify records to check.",
+  ],
+  [
+    "Commercial Financial Consulting",
+    "Organize your questions and prepare for important business decisions.",
+    "Tell us what you plan to finance, when you need it and which questions you want to ask a lender. We can help you prepare for that conversation.",
+  ],
+  [
+    "Personal Credit Support",
+    "Understand personal report accuracy and available dispute options.",
+    "Bring questions about unfamiliar accounts, dates or balances. We can walk through what each item means and how to compare it with your records.",
+  ],
+];
+
+const audiences = [
+  [
+    "New Entrepreneurs",
+    "Understanding the foundations of business credit and reporting.",
+  ],
+  [
+    "Growing Small Businesses",
+    "Reviewing company credit information to stay informed.",
+  ],
+  [
+    "Business Owners Preparing for Growth",
+    "Organizing questions before financing discussions.",
+  ],
+  [
+    "Personal Credit Clients",
+    "A distinct path for personal report education and review.",
+  ],
+];
+
+const guides = [
+  [
+    "Resources & FAQs",
+    "What should I prepare? Write down your goal, timeline and questions. Can BNCC guarantee results? We do not guarantee score increases, deletions or funding approvals.",
+  ],
+  [
+    "Educational Guides",
+    "To review a report, first check the identifying information. Then compare each account with your own records. Note the date and source of anything you want to discuss.",
+  ],
+  [
+    "Tradeline Education",
+    "A tradeline is an account entry on a credit report. Look at the account name, reported balance, payment history and last update together when reviewing an entry.",
+  ],
+];
+
+function Logo() {
+  return (
+    <a href="#home" className={s.logo}>
+      <Image
+        src="/landing/logo.webp"
+        width={480}
+        height={320}
+        alt="BNCC Consulting home"
+      />
+    </a>
+  );
+}
+
+function Inquiry() {
+  const [status, setStatus] = useState("");
+  return (
+    <form
+      method="dialog"
+      className={s.form}
+      onChange={() => setStatus("")}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const fields = new FormData(event.currentTarget);
+        const draft = Array.from(
+          fields,
+          ([key, value]) => key + ": " + value,
+        ).join("\n");
+        try {
+          await navigator.clipboard.writeText(draft);
+          setStatus("Draft copied. No inquiry was sent.");
+        } catch {
+          setStatus(
+            "Clipboard unavailable. Select and copy your answers manually.",
+          );
+        }
+      }}
+    >
+      <p>
+        Online inquiries are closed. Prepare a draft here and copy it for your
+        records. This form sends nothing to BNCC.
+      </p>
+      <label>
+        Name *<input name="Name" autoComplete="name" required />
+      </label>
+      <label>
+        Email Address *
+        <input name="Email" type="email" autoComplete="email" required />
+      </label>
+      <label>
+        Business Name (optional)
+        <input name="Business" autoComplete="organization" />
+      </label>
+      <label>
+        State *<input name="State" autoComplete="address-level1" required />
+      </label>
+      <label>
+        Inquiry Type *
+        <select name="Inquiry" required defaultValue="">
+          <option value="" disabled>
+            Select a service
+          </option>
+          {services.map(([title]) => (
+            <option key={title}>{title}</option>
+          ))}
+          <option>Other</option>
+        </select>
+      </label>
+      <label>
+        Message *
+        <textarea
+          name="Message"
+          rows={6}
+          required
+          aria-describedby="privacy-note"
+        />
+      </label>
+      <small id="privacy-note">
+        Please do not include Social Security numbers, EINs, account numbers,
+        credit reports or financial documents.
+      </small>
+      <button className={s.cta}>Copy inquiry draft ›</button>
+      <span role="status">{status}</span>
+    </form>
+  );
+}
 
 export function LandingPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const userPausedRef = useRef(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [controlVisible, setControlVisible] = useState(true);
-
-  const playVideo = useCallback(async () => {
-    const video = videoRef.current;
-    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      await video.play();
-      userPausedRef.current = false;
-      setPlaying(true);
-      setPaused(false);
-    } catch {
-      setPlaying(false);
-      setControlVisible(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handleMotionPreference = () => {
-      if (reducedMotion.matches) {
-        videoRef.current?.pause();
-        setPlaying(false);
-        setControlVisible(false);
-      } else {
-        setControlVisible(true);
-        if (!userPausedRef.current) void playVideo();
-      }
-    };
-    const handleVisibility = () => {
-      if (document.hidden) videoRef.current?.pause();
-      else if (!userPausedRef.current) void playVideo();
-    };
-
-    reducedMotion.addEventListener("change", handleMotionPreference);
-    document.addEventListener("visibilitychange", handleVisibility);
-    handleMotionPreference();
-
-    return () => {
-      reducedMotion.removeEventListener("change", handleMotionPreference);
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }, [playVideo]);
-
-  const toggleMotion = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      userPausedRef.current = false;
-      void playVideo();
-    }
-    else {
-      userPausedRef.current = true;
-      video.pause();
-      setPlaying(false);
-      setPaused(true);
-    }
-  };
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [info, setInfo] = useState<string[]>([]);
+  function show(item: string[]) {
+    setInfo(item);
+    dialog.current?.showModal();
+  }
+  const request = (
+    <a className={s.cta} href="#consultations">
+      Request a consultation ›
+    </a>
+  );
 
   return (
-    <div className={styles.landing}>
-      <main className={styles.hero} id="home">
-        <div className={`${styles.ambientGlow} ${styles.ambientGlowBlue}`} aria-hidden="true" />
-        <div className={`${styles.ambientGlow} ${styles.ambientGlowGold}`} aria-hidden="true" />
-
-        <header className={styles.siteHeader}>
-          <a className={styles.brand} href="#home" aria-label="BNCC Inc Consulting home">
-            <span className={styles.brandMark} aria-hidden="true">B</span>
-            <span className={styles.brandCopy}><strong>BNCC INC</strong><small>CONSULTING</small></span>
-          </a>
-
-          <button className={styles.menuToggle} type="button" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}>
-            <span className={styles.srOnly}>Toggle navigation</span><span /><span />
-          </button>
-
-          <nav className={`${styles.primaryNav} ${menuOpen ? styles.navOpen : ""}`} id="primary-navigation" aria-label="Primary navigation">
-            <a className={styles.active} href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-            <a href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-            <a href="#process" onClick={() => setMenuOpen(false)}>Our process</a>
-            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+    <div className={s.page} id="home">
+      <div className={s.wrap}>
+        <div className={s.hero}>
+          <svg
+            width="0"
+            height="0"
+            aria-hidden="true"
+            style={{ position: "absolute" }}
+          >
+            <clipPath id="hero-outline" clipPathUnits="objectBoundingBox">
+              <path d="M0 .2 Q0 .125 .04 .125 H.13 C.19 .125 .165 0 .225 0 H.76 C.83 0 .785 .125 .845 .125 H.96 Q1 .125 1 .2 V.925 Q1 1 .96 1 H.04 Q0 1 0 .925Z" />
+            </clipPath>
+          </svg>
+          <header
+            className={s.header}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setOpen(false);
+            }}
+          >
+            <Logo />
+            <button
+              className={s.menu}
+              aria-expanded={open}
+              aria-controls="navigation"
+              onClick={() => setOpen(!open)}
+            >
+              {open ? "Close ×" : "Menu ☰"}
+            </button>
+            <nav
+              id="navigation"
+              aria-label="Main"
+              data-open={open}
+              onClick={() => setOpen(false)}
+            >
+              <a href="#home">Home</a>
+              <a href="#services">Business Services</a>
+              <a href="#personal">Personal Credit</a>
+              <a href="#about">About</a>
+              <a href="#resources">Resources</a>
+              <a href="#consultations">Contact</a>
+            </nav>
+            {request}
+          </header>
+          <div className={s.intro}>
+            <div>
+              <strong>BNCC INC</strong>
+              <b>Empower. Educate. Elevate.</b>
+              <h1>
+                Know Where Your
+                <br />
+                <em>Business</em> Stands.
+              </h1>
+              <p>
+                Understand your business credit, review reporting concerns and
+                make informed decisions about your financial future.
+              </p>
+              <a className={s.cta} href="#services">
+                Get started
+              </a>
+            </div>
+            <Image
+              className={s.team}
+              src="/landing/team.webp"
+              width={736}
+              height={736}
+              alt="Consultants reviewing business reports together"
+              preload
+            />
+          </div>
+        </div>
+        <div className={s.features}>
+          {[
+            "Business Credit Education",
+            "Report Accuracy Review",
+            "Financial Readiness",
+            "Personalized Guidance",
+          ].map((label, i) => (
+            <div key={label}>
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path
+                  d={
+                    [
+                      "M12 2 22 12 12 22 2 12Z",
+                      "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l7 7",
+                      "M2 22h20M5 18v-5h3v5zM11 18V9h3v9zM17 18V3h3v15z",
+                      "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 22v-3q0-5 9-5t9 5v3",
+                    ][i]
+                  }
+                />
+              </svg>
+              <strong>{label}</strong>
+            </div>
+          ))}
+        </div>
+        <main>
+          <section id="about" className={s.about}>
+            <div>
+              <small>About BNCC</small>
+              <h2>
+                Built on Education.
+                <br />
+                Guided by Integrity.
+              </h2>
+              <Image
+                src="/landing/consultant.webp"
+                width={687}
+                height={491}
+                alt="BNCC consultant holding a tablet"
+              />
+            </div>
+            <div className={s.values}>
+              {values.map(([title, copy]) => (
+                <article key={title}>
+                  <strong>{title}</strong>
+                  <p>{copy}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section className={s.audience}>
+            <small>Who we work with</small>
+            <h2>Support for Every Stage of Business</h2>
+            <div>
+              {audiences.map(([title, copy], i) => (
+                <article key={title}>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                  <button
+                    className={s.cta}
+                    aria-label={"Learn more about " + title}
+                    onClick={() => show(services[i])}
+                  >
+                    Learn more ›
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section id="services" className={s.services}>
+            <div>
+              <small>What we do</small>
+              <h2>
+                Credit Clarity for <br />
+                Your Next Move
+              </h2>
+              <button className={s.cta} onClick={() => show(guides[2])}>
+                ⊞ Explore Tradeline Education ›
+              </button>
+            </div>
+            <div>
+              {services.map((item, i) => (
+                <button
+                  key={item[0]}
+                  id={i === 3 ? "personal" : undefined}
+                  onClick={() => show(item)}
+                >
+                  <strong>{item[0]}</strong>
+                  <span>{item[1]}</span>
+                  <small>Learn more ›</small>
+                </button>
+              ))}
+            </div>
+          </section>
+          <aside className={s.banner}>
+            <Logo />
+            <div>
+              <h3>Your Next Step Starts with Clarity.</h3>
+              <p>
+                Tell us what you’re working toward. We’ll help you understand
+                which support may be appropriate.
+              </p>
+            </div>
+            <a className={s.cta} href="#consultations">
+              Let’s talk ›
+            </a>
+          </aside>
+          <section id="consultations" className={s.contact}>
+            <small>Get in touch</small>
+            <h2>Request a Consultation</h2>
+            <div>
+              <Inquiry />
+              <aside>
+                <h3>Contact BNCC INC</h3>
+                <p>
+                  ⌖ &nbsp;North Miami Beach, Florida
+                  <br />
+                  United States — service availability depends on state and
+                  service eligibility.
+                </p>
+                <Image
+                  src="/landing/timeline.webp"
+                  width={480}
+                  height={270}
+                  alt=""
+                />
+              </aside>
+            </div>
+          </section>
+        </main>
+        <footer className={s.footer}>
+          <div>
+            <Logo />
+            <p>
+              A credit education and financial consulting company helping
+              businesses and individuals understand their credit, review
+              reporting concerns and make informed decisions.
+            </p>
+          </div>
+          <div>
+            <strong>Company</strong>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#consultations">Contact</a>
+          </div>
+          <div>
+            <strong>Services</strong>
+            {services.map((item) => (
+              <button key={item[0]} onClick={() => show(item)}>
+                {item[0]}
+              </button>
+            ))}
+          </div>
+          <div id="resources">
+            <strong>Resources</strong>
+            {guides.map((item) => (
+              <button key={item[0]} onClick={() => show(item)}>
+                {item[0]}
+              </button>
+            ))}
+          </div>
+          <div>
+            <b>
+              Build Your Credit. Navigate Your Future. Celebrate Your Success.
+            </b>
+            {request}
+          </div>
+          <nav aria-label="Footer">
+            <a href="#privacy-note">Privacy reminder</a>
+            <a href="#consultations">Contact</a>
+            <a href="#home">Back to top ↑</a>
           </nav>
-
-          <a className={styles.headerCta} href="#consultations">Consultation guide<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" /></svg></a>
-        </header>
-
-        <section className={styles.heroContent} aria-labelledby="hero-title">
-          <p className={styles.eyebrow}><span /> Strategic credit &amp; financial guidance</p>
-          <h1 id="hero-title">Restore your credit.<br /><em>Reclaim your options.</em></h1>
-          <p className={styles.heroIntro}>A clearer credit profile begins with a plan you can understand. We help you review, rebuild, and move forward with confidence.</p>
-          <div className={styles.heroActions}>
-            <a className={`${styles.button} ${styles.buttonPrimary}`} href="#services">Explore our services<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4" /></svg></a>
-          </div>
-          <div className={styles.trustNote}>
-            <span className={styles.trustIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5.5 5.6v5.8c0 4.2 2.7 7.9 6.5 9.6 3.8-1.7 6.5-5.4 6.5-9.6V5.6L12 3Z" /><path d="m9 12 2 2 4-4" /></svg></span>
-            <span><strong>Clear guidance, never empty promises.</strong><small>Every credit situation is reviewed individually.</small></span>
-          </div>
-        </section>
-
-        <div className={`${styles.motionStage} ${playing ? styles.isPlaying : ""}`} aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.motionPoster} src="/assets/media/bncc-hero-poster.webp" alt="" width="1920" height="1080" />
-          <video ref={videoRef} className={styles.motionVideo} muted loop playsInline preload="metadata" poster="/assets/media/bncc-hero-poster.webp" tabIndex={-1} onPlaying={() => setPlaying(true)} onError={() => { setPlaying(false); setControlVisible(false); }}>
-            <source src="/assets/media/bncc-hero-alpha.mov" type={'video/quicktime; codecs="hvc1"'} />
-            <source src="/assets/media/bncc-hero-alpha.webm" type='video/webm; codecs="vp9"' />
-          </video>
-        </div>
-
-        {controlVisible && (
-          <button className={styles.motionControl} type="button" aria-pressed={paused} aria-label={paused ? "Play background animation" : "Pause background animation"} onClick={toggleMotion}>
-            {paused ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 5 8 5-8 5V5Z" /></svg> : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 5v10M13.5 5v10" /></svg>}
-            <span>{paused ? "Play motion" : "Pause motion"}</span>
+        </footer>
+        <dialog
+          ref={dialog}
+          aria-labelledby="detail-title"
+          className={s.dialog}
+        >
+          <button onClick={() => dialog.current?.close()} aria-label="Close">
+            ×
           </button>
-        )}
-      </main>
-
-      <section className={styles.servicesSection} id="services">
-        <div className={styles.sectionIntro}>
-          <p className={styles.sectionEyebrow}>SERVICES</p>
-          <h2>Focused support for your next move.</h2>
-          <p>Every engagement begins with a clear review, a defined scope, and a plan built around your actual goals.</p>
-        </div>
-        <div className={styles.serviceGrid}>
-          <article><span>01</span><h3>Personal credit guidance</h3><p>Understand your reports, identify inaccurate information, and build a practical improvement plan.</p></article>
-          <article><span>02</span><h3>Business credit preparation</h3><p>Strengthen the foundations lenders review, from entity readiness to a more fundable profile.</p></article>
-          <article><span>03</span><h3>Funding readiness</h3><p>Prepare for business or personal financing with clear milestones and realistic expectations.</p></article>
-        </div>
-      </section>
-
-      <section className={styles.processSection} id="process">
-        <div className={styles.sectionIntro}>
-          <p className={styles.sectionEyebrow}>OUR PROCESS</p>
-          <h2>A guided path, with no hidden steps.</h2>
-        </div>
-        <ol className={styles.processList}>
-          <li><b>Consult</b><span>Tell us where you are and where you want to go.</span></li>
-          <li><b>Review</b><span>Review our findings, the proposed services, and the costs.</span></li>
-          <li><b>Complete</b><span>Finish disclosures, agreements, intake, and required reviews.</span></li>
-          <li><b>Progress</b><span>Track your progress and revisit your plan as your goals change.</span></li>
-        </ol>
-      </section>
-
-      <section className={styles.aboutSection} id="about">
-        <div><p className={styles.sectionEyebrow}>ABOUT BNCC</p><h2>Strategy before promises.</h2></div>
-        <p>BNCC combines credit education, structured review, and financial preparation in a calm, transparent experience. We do not guarantee score increases, deletions, or funding approvals. We provide clear guidance and document every step.</p>
-      </section>
-
-      <section className={styles.contactSection} id="consultations">
-        <div>
-          <p className={styles.sectionEyebrow}>CONSULTATIONS</p>
-          <h2>Prepare for your first conversation.</h2>
-        </div>
-        <div className={styles.contactCopy}>
-          <p>What would you like to do next? You might want to understand an unfamiliar entry on your credit report or prepare to apply for a business loan.</p>
-          <p>Write down your goal, your timeline, and the questions you want to ask. Keep account numbers and other sensitive details private.</p>
-          <p>Online booking is currently closed.</p>
-        </div>
-      </section>
-
-      <footer className={styles.siteFooter}>
-        <div><strong>BNCC INC</strong><small>CONSULTING</small></div>
-        <p>Clear guidance. Documented progress. No empty promises.</p>
-        <nav aria-label="Footer"><a href="#home">Back to top &uarr;</a></nav>
-      </footer>
+          <h3 id="detail-title">{info[0]}</h3>
+          {info.slice(1).map((copy) => (
+            <p key={copy}>{copy}</p>
+          ))}
+          <a
+            className={s.cta}
+            href="#consultations"
+            onClick={() => dialog.current?.close()}
+          >
+            Prepare an inquiry ›
+          </a>
+        </dialog>
+      </div>
     </div>
   );
 }
