@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { type ReactNode, useRef, useState } from "react";
 import s from "@/app/landing.module.css";
 
 const values = [
@@ -82,16 +83,45 @@ const guides = [
   ],
 ];
 
+function HomeLink({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      href="/home"
+      className={className}
+      onNavigate={(event) => {
+        event.preventDefault();
+        if (window.location.hash) {
+          window.history.replaceState(
+            null,
+            "",
+            "/home" + window.location.search,
+          );
+        }
+        document.getElementById("home")?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+      }}
+    >
+      {children}
+    </Link>
+  );
+}
+
 function Logo() {
   return (
-    <a href="#home" className={s.logo}>
+    <HomeLink className={s.logo}>
       <Image
         src="/landing/logo.webp"
         width={480}
         height={320}
         alt="BNCC Consulting home"
       />
-    </a>
+    </HomeLink>
   );
 }
 
@@ -183,7 +213,7 @@ export function LandingPage() {
   );
 
   return (
-    <div className={s.page} id="home">
+    <div className={s.page} id="home" tabIndex={-1}>
       <div className={s.wrap}>
         <div className={s.hero}>
           <svg
@@ -217,7 +247,7 @@ export function LandingPage() {
               data-open={open}
               onClick={() => setOpen(false)}
             >
-              <a href="#home">Home</a>
+              <HomeLink>Home</HomeLink>
               <a href="#services">Business Services</a>
               <a href="#personal">Personal Credit</a>
               <a href="#about">About</a>
@@ -393,7 +423,7 @@ export function LandingPage() {
           </div>
           <div>
             <strong>Company</strong>
-            <a href="#home">Home</a>
+            <HomeLink>Home</HomeLink>
             <a href="#about">About</a>
             <a href="#consultations">Contact</a>
           </div>
@@ -422,7 +452,7 @@ export function LandingPage() {
           <nav aria-label="Footer">
             <a href="#privacy-note">Privacy reminder</a>
             <a href="#consultations">Contact</a>
-            <a href="#home">Back to top ↑</a>
+            <HomeLink>Back to top ↑</HomeLink>
           </nav>
         </footer>
         <dialog
